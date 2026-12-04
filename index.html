@@ -985,7 +985,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       if (j.mustChange) changePasswordDialog(true);
     }).catch(function (e) {
       clearInterval(LOADT);
-      if (fromCache) { setSync("err", "Showing the saved copy – could not refresh"); notice("Could not load the latest data: " + esc(errText(e)) + " You are looking at the copy saved on this computer; saving is switched off until Refresh works.", "bad", 12000); return; }
+      if (fromCache && !(e && e.code === "signed_out")) { setSync("err", "Showing the saved copy – could not refresh"); notice("Could not load the latest data: " + esc(errText(e)) + " You are looking at the copy saved on this computer; saving is switched off until Refresh works.", "bad", 12000); return; }
       handleError(e, "Loading");
       if (e && e.code !== "signed_out" && !S.raw) { $("page").innerHTML = '<div class="card empty">' + esc(errText(e)) + '<div style="margin-top:12px"><button class="btn primary" id="ldRetry"><i class="ti ti-refresh"></i> Try again</button></div></div>'; if ($("ldRetry")) $("ldRetry").onclick = function () { load(false); }; }
     });
