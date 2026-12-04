@@ -114,6 +114,8 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
 .modal .mh { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .modal .mf { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .err { color: var(--crit); font-weight: 600; min-height: 1.2em; }
+.linkbtn { background: none; border: 0; padding: 4px 0; color: var(--accent, #1b3a6b); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; justify-self: center; }
+.okmsg { color: var(--good, #1a7f37); font-weight: 600; }
 .sub { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .sub button { background: transparent; border: 0; border-bottom: 3px solid transparent; padding: 6px 10px; cursor: pointer; font-weight: 600; color: var(--muted); }
 .sub button.on { color: var(--accent); border-bottom-color: var(--accent); }
@@ -239,6 +241,20 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
         <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="siRemember" checked style="min-height:0"> Keep me signed in on this device</label>
         <button class="btn primary" type="submit" style="justify-content:center"><i class="ti ti-login"></i> Sign in · ចូល</button>
         <div id="siErr" class="err"></div>
+      </form>
+      <button type="button" class="linkbtn" id="fpOpen" style="display:block;margin:8px auto 0">Forgot password? · ភ្លេចពាក្យសម្ងាត់?</button>
+      <form id="fpForm" class="grid hide" autocomplete="off">
+        <p class="muted small" id="fpInfo" style="margin:0">Enter your username. We'll email a 6-digit code to the address your Admin saved for you. <br>បញ្ចូលឈ្មោះអ្នកប្រើ ហើយយើងនឹងផ្ញើលេខកូដ ៦ខ្ទង់ទៅអ៊ីមែលរបស់អ្នក។</p>
+        <label class="f">Username <span class="kh">ឈ្មោះអ្នកប្រើ</span><input id="fpUser" autocomplete="username"></label>
+        <button class="btn primary" type="button" id="fpSend" style="justify-content:center"><i class="ti ti-mail"></i> Email me a code · ផ្ញើលេខកូដ</button>
+        <div id="fpStep2" class="grid hide">
+          <label class="f">Code from the email <span class="kh">លេខកូដពីអ៊ីមែល</span><input id="fpCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digits"></label>
+          <label class="f">New password <span class="kh">ពាក្យសម្ងាត់ថ្មី</span><input id="fpNew" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label>
+          <label class="f">New password again <span class="kh">បញ្ចូលម្តងទៀត</span><input id="fpNew2" type="password" autocomplete="new-password"></label>
+          <button class="btn primary" type="button" id="fpSet" style="justify-content:center"><i class="ti ti-key"></i> Set new password · កំណត់ពាក្យសម្ងាត់ថ្មី</button>
+        </div>
+        <div id="fpErr" class="err"></div>
+        <button type="button" class="linkbtn" id="fpBack">← Back to sign in · ត្រឡប់ទៅចូល</button>
       </form>
     </div>
   </div>
@@ -994,7 +1010,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   /* ---------------- sign-in ---------------- */
   function showLogin(msg) {
     $("app").classList.add("hide"); $("login").classList.remove("hide");
-    $("siErr").textContent = msg || ""; try { $("siUser").value = localStorage.getItem(LS_USER) || ""; } catch (e) {}
+    fpShow(false); $("siErr").textContent = msg || ""; try { $("siUser").value = localStorage.getItem(LS_USER) || ""; } catch (e) {}
     ($("siUser").value ? $("siPass") : $("siUser")).focus();
   }
   function signOut(msg) {
@@ -1014,6 +1030,40 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       load(false);
     }).catch(function (e) { $("siErr").textContent = errText(e); });
   });
+  /* ---------------- forgot password: a code is emailed to the address an Admin saved for the user ---------------- */
+  function fpShow(on) {
+    $("siForm").classList.toggle("hide", on); $("fpOpen").classList.toggle("hide", on); $("fpForm").classList.toggle("hide", !on);
+    $("fpErr").textContent = ""; $("fpErr").className = "err";
+    if (on) { $("fpUser").value = $("siUser").value.trim(); $("fpStep2").classList.add("hide"); $("fpCode").value = ""; $("fpNew").value = ""; $("fpNew2").value = ""; $("fpUser").focus(); }
+  }
+  $("fpOpen").addEventListener("click", function () { fpShow(true); });
+  $("fpBack").addEventListener("click", function () { fpShow(false); $("siErr").textContent = ""; });
+  $("fpSend").addEventListener("click", function () {
+    var u = $("fpUser").value.trim();
+    if (!u) { $("fpErr").textContent = "Enter your username."; return; }
+    $("fpErr").className = "err"; $("fpErr").textContent = "Sending…"; $("fpSend").disabled = true;
+    S.token = "";
+    api({ action: "forgotPassword", username: u }).then(function (j) {
+      $("fpErr").className = "okmsg"; $("fpErr").textContent = j.message || "If that username has an email address, a code is on its way.";
+      $("fpStep2").classList.remove("hide"); $("fpCode").focus();
+    }).catch(function (e) { $("fpErr").className = "err"; $("fpErr").textContent = errText(e); })
+      .then(function () { $("fpSend").disabled = false; });
+  });
+  $("fpSet").addEventListener("click", function () {
+    var u = $("fpUser").value.trim(), code = $("fpCode").value.replace(/\D/g, "");
+    $("fpErr").className = "err";
+    if (code.length !== 6) { $("fpErr").textContent = "Enter the 6-digit code from the email."; return; }
+    if ($("fpNew").value !== $("fpNew2").value) { $("fpErr").textContent = "The two new passwords are different."; return; }
+    $("fpErr").textContent = "Saving…"; $("fpSet").disabled = true;
+    api({ action: "resetPassword", username: u, code: code, newPassword: $("fpNew").value }).then(function () {
+      fpShow(false); $("siUser").value = u; $("siPass").value = "";
+      $("siErr").className = "okmsg"; $("siErr").textContent = "Password changed. Sign in with your new password. · បានប្តូរពាក្យសម្ងាត់។";
+      $("siPass").focus();
+      setTimeout(function () { $("siErr").className = "err"; }, 15000);
+    }).catch(function (e) { $("fpErr").textContent = errText(e); })
+      .then(function () { $("fpSet").disabled = false; });
+  });
+
   $("btnOut").addEventListener("click", function () { signOut(""); });
   $("btnRefresh").addEventListener("click", function () { load(true); });
   $("btnPw").addEventListener("click", function () { changePasswordDialog(false); });
@@ -2221,12 +2271,12 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   };
 
   function adUsers(el) {
-    el.innerHTML = '<div class="card" style="margin-top:10px"><div class="bar" style="justify-content:space-between"><p class="muted small" style="margin:0">Each person signs in with their own username and password. New people and password resets get a temporary password they must change at first sign-in.</p><button class="btn primary" id="uAdd"><i class="ti ti-user-plus"></i> Add user</button></div><div id="uT" class="tbl-wrap" style="margin-top:10px">Loading…</div></div>';
+    el.innerHTML = '<div class="card" style="margin-top:10px"><div class="bar" style="justify-content:space-between"><p class="muted small" style="margin:0">Each person signs in with their own username and password. New people and password resets get a temporary password they must change at first sign-in. Add an email so they can reset a forgotten password themselves (Forgot password? on the sign-in page).</p><button class="btn primary" id="uAdd"><i class="ti ti-user-plus"></i> Add user</button></div><div id="uT" class="tbl-wrap" style="margin-top:10px">Loading…</div></div>';
     $("uAdd").onclick = function () { userForm(null); };
     api({ action: "users" }).then(function (j) {
       S.cache.users = j.users;
-      $("uT").innerHTML = "<table><thead><tr><th>Username</th><th>" + L("name") + "</th><th>Role</th><th>Active</th><th>Last sign-in</th><th>Created</th></tr></thead><tbody>" +
-        j.users.map(function (u, i) { return '<tr class="click" data-u="' + i + '"><td>' + esc(u.username) + "</td><td>" + esc(u.name) + '</td><td><span class="role-chip">' + esc(roleLabel(u.role)) + "</span></td><td>" + (u.active ? "Yes" : '<span class="neg">No</span>') + (u.mustChange ? ' <span class="small muted">(temporary password)</span>' : "") + "</td><td>" + esc(u.lastLogin) + "</td><td>" + esc(u.created) + " · " + esc(u.createdBy) + "</td></tr>"; }).join("") + "</tbody></table>";
+      $("uT").innerHTML = "<table><thead><tr><th>Username</th><th>" + L("name") + "</th><th>Email</th><th>Role</th><th>Active</th><th>Last sign-in</th><th>Created</th></tr></thead><tbody>" +
+        j.users.map(function (u, i) { return '<tr class="click" data-u="' + i + '"><td>' + esc(u.username) + "</td><td>" + esc(u.name) + "</td><td>" + (u.email ? esc(u.email) : '<span class="muted small">none · can\'t use Forgot password</span>') + '</td><td><span class="role-chip">' + esc(roleLabel(u.role)) + "</span></td><td>" + (u.active ? "Yes" : '<span class="neg">No</span>') + (u.mustChange ? ' <span class="small muted">(temporary password)</span>' : "") + "</td><td>" + esc(u.lastLogin) + "</td><td>" + esc(u.created) + " · " + esc(u.createdBy) + "</td></tr>"; }).join("") + "</tbody></table>";
       $("uT").querySelectorAll("[data-u]").forEach(function (tr) { tr.onclick = function () { userForm(S.cache.users[+tr.getAttribute("data-u")]); }; });
     }).catch(function (e) { $("uT").textContent = errText(e); });
   }
@@ -2236,10 +2286,11 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       '<label class="f">Username<input id="uU" value="' + esc(u.username || "") + '"' + (isNew ? ' placeholder="e.g. sreyly"' : " readonly") + "></label>" + field("name", "uN", u.name) +
       '<label class="f">Role<select id="uR">' + opts((S.raw.roles || ["admin"]).map(function (r) { return [r, roleLabel(r)]; }), u.role) + "</select></label>" +
       '<label class="f">Active<select id="uA">' + opts([["Y", "Yes"], ["N", "No (cannot sign in)"]], u.active ? "Y" : "N") + "</select></label>" +
+      '<label class="f wide">Email (for Forgot password)<input id="uM" type="email" autocomplete="off" value="' + esc(u.email || "") + '" placeholder="name@example.com"></label>' +
       '<label class="f wide">' + (isNew ? "Temporary password" : "New temporary password (leave blank to keep)") + '<input id="uP" type="text" autocomplete="off" placeholder="8+ characters, letters and numbers"></label></div><div class="err" id="uE"></div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn primary" id="uS">Save</button></div>', "narrow");
     $("uS").onclick = function () {
       $("uE").textContent = "Saving…";
-      api({ action: "saveUser", user: { username: $("uU").value, name: $("uN").value, role: $("uR").value, active: $("uA").value, password: $("uP").value } }).then(function () { closeModal(); notice("User saved.", "good"); render(); }).catch(function (e) { $("uE").textContent = errText(e); });
+      api({ action: "saveUser", user: { username: $("uU").value, name: $("uN").value, role: $("uR").value, active: $("uA").value, password: $("uP").value, email: $("uM").value.trim() } }).then(function () { closeModal(); notice("User saved.", "good"); render(); }).catch(function (e) { $("uE").textContent = errText(e); });
     };
   }
 
