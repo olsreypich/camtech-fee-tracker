@@ -199,6 +199,8 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
 .sdoc table.s-tot td.tl { text-align: right; width: 31%; }
 .sdoc table.s-tot td.b { font-weight: 700; }
 .sdoc table.s-tot td.tot-hl { background: #E0E7FF; }
+.sdoc table.s-tot td.st.words { font-size: 11.5px; font-weight: 400; vertical-align: top; padding-right: 12px; }
+.sdoc table.s-items.inv td:last-child { font-weight: 700; }
 .sdoc .po { margin-top: 22px; font-size: 11px; }
 .sdoc .po-h { font-weight: 700; text-decoration: underline; margin-bottom: 4px; }
 .sdoc .po-p { margin: 3px 0 3px 6px; }
@@ -213,7 +215,14 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
 .sdoc .r-title { font-family: "Century Gothic", "IBM Plex Sans", Arial, sans-serif; font-size: 26px; font-weight: 700; color: #1F3864; text-align: right; }
 .sdoc .r-title .kh { font-size: 13px; font-weight: 600; font-family: var(--font-print); }
 .sdoc.rcp table.s-items td { height: 17px; padding: 2px 5px; }
-.sdoc.rcp .s-sign { margin-top: 34px; font-size: 10px; color: #111; }
+.sdoc.rcp .s-sign { margin-top: 26px; font-size: 10px; color: #111; }
+/* the receipt fits on one A5 page, as in the workbook */
+.sdoc.rcp .r-top img { height: 40px; }
+.sdoc.rcp table.s-meta { margin: 4px 0 6px; }
+.sdoc.rcp table.s-meta td { padding: 1px 4px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdoc.rcp table.s-items th { padding: 1px 3px; font-size: 9.5px; }
+.sdoc.rcp table.s-items td { height: 15px; padding: 1px 5px; font-size: 10.5px; }
+.sdoc.rcp table.s-tot td { padding: 2px 5px; font-size: 10.5px; }
 
 </style>
 </head>
@@ -674,9 +683,8 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
    * 1) CONNECT: paste the Apps Script web app URL (ends in /exec) between the quotes.
    *    SHEET_URL is optional: the Google Sheet address, shown to Admins as a button.
    * ===================================================================================== */
-  var API_URL = 
-"https://script.google.com/macros/s/AKfycbzWR3Lrn0DXS55j1sFYE91f_bLAjJM5OPh8_SbLW55betpvDXt5Hw0FqI9PY0OeYwgVZg/exec";
-  var SHEET_URL = "https://docs.google.com/spreadsheets/d/1j-aNVH00V2bcoihrEISaDV2aspR7rFiRbBCeXNqE3Q8/edit";
+  var API_URL = "https://script.google.com/macros/s/AKfycbyaEUafRYiBhN6EErAzcMwmg-L0IXZ8EYH8aYaHSvFySyfXyji14LIHkczdzOkocDZo/exec";
+  var SHEET_URL = "https://docs.google.com/spreadsheets/d/1kINYEhtzEXAHnTcbqqzgwxH07bntKysCw5YcJ_JlY8w/edit";
 
   var LS_TOK = "ctft_token", LS_USER = "ctft_user";
   var S = { token: "", raw: null, M: null, cfg: null, page: "", sub: {}, cache: {} };
@@ -1693,14 +1701,25 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       '<tr><td class="lab">Company :</td><td>' + dash(s.company) + '</td><td class="lab">ថ្ងៃផុតកំណត់ /DUE DATE:</td><td class="val">' + fdLong(g.due) + "</td></tr>" +
       '<tr><td class="lab">Address :</td><td>' + dash(s.address) + '</td><td class="lab">Major :</td><td class="val">' + dash(s.major) + "</td></tr>" +
       '<tr><td class="lab">Phone :</td><td>' + dash(s.phone) + '</td><td class="lab">Programme :</td><td class="val">' + dash(s.prog) + "</td></tr>" +
-      '<tr><td class="lab">Schedule :</td><td>' + dash(g.sched) + '</td><td class="lab">Intake :</td><td class="val">' + dash(s.intake) + "</td></tr></table>" +
-      '<table class="s-items">' + ITEM_HEAD + "<tbody>" + itemRows(g.lines, function (l) { return l.total; }, 8) + "</tbody></table>" +
-      '<table class="s-tot"><tr><td rowspan="3" class="st"><span style="color:' + st[1] + '">● ' + st[0] + '</span></td><td class="tl">សរុប / TOTAL USD</td><td class="m b"><span>USD</span><span>' + usd(g.total) + "</span></td></tr>" +
+      '<tr><td class="lab">Schedule :</td><td>' + dash(g.sched) + '</td><td colspan="2">' + (s.intake ? esc(s.intake) : "—") + "</td></tr></table>" +
+      '<table class="s-items inv">' + ITEM_HEAD + "<tbody>" + itemRows(g.lines, function (l) { return l.total; }, 8) + "</tbody></table>" +
+      '<table class="s-tot"><tr><td rowspan="2" class="st words">' + esc(amountWords(g.total)) + '</td><td class="tl">សរុប / TOTAL USD</td><td class="m b"><span>USD</span><span>' + usd(g.total) + "</span></td></tr>" +
       '<tr><td class="tl">សរុប / TOTAL KHR</td><td class="m b"><span>KHR</span><span>' + khr(g.total * rate) + "</span></td></tr>" +
-      '<tr><td class="tl">អត្រាប្តូរប្រាក់ Exchange Rate $1=</td><td class="m b"><span>KHR</span><span>' + khr(rate) + "</span></td></tr></table>" +
+      '<tr><td class="st"><span style="color:' + st[1] + '">● ' + st[0] + '</span></td><td class="tl">អត្រាប្តូរប្រាក់ Exchange Rate $1=</td><td class="m b"><span>KHR</span><span>' + khr(rate) + "</span></td></tr></table>" +
       payOptsHtml() +
       '<div class="s-sign"><div>Customer’s signature and name</div><div>Seller’s signature and name</div></div></div>';
     printHtml(h, false, "A4", "Invoice " + g.inv + " - " + (g.name || g.reg || ""));
+  }
+  /** "Amount in Words: … US Dollars and … Cents Only", following the formula in the invoice workbook (cell B24). */
+  function amountWords(v) {
+    var U = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"],
+      T = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+    function tens(x) { return x < 20 ? U[x] : T[Math.floor(x / 10)] + (x % 10 ? "-" + U[x % 10] : ""); }
+    function three(x) { return x < 100 ? tens(x) : U[Math.floor(x / 100)] + " Hundred" + (x % 100 ? " " + tens(x % 100) : ""); }
+    v = num(v); var n = Math.abs(v), whole = Math.floor(n), cents = Math.round((n % 1) * 100);
+    var th = Math.floor(whole / 1000), r = whole % 1000;
+    var dollars = whole === 0 ? "Zero" : (th > 0 ? three(th) + " Thousand " : "") + (r > 0 ? three(r) : "");
+    return "Amount in Words: " + (v < 0 ? "Minus " : "") + dollars + " US Dollars" + (cents > 0 ? " and " + tens(cents) + " Cents" : "") + " Only";
   }
   function fdLong(ymd) { if (!ymd) return "—"; var d = new Date(ymd + "T00:00:00"); return MONL[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
 
@@ -1754,7 +1773,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   function printReceipt(r) {
     var s = S.M.stuMap[r.reg] || {}, l0 = r.lines[0], rate = num(l0.rate2) || num(l0.rate) || num(S.cfg.rate);
     function dash(v) { return v ? esc(v) : "—"; }
-    var h = '<div class="doc sdoc rcp"><div class="r-top"><img src="' + LOGO + '" alt=""><div class="r-title">Official Receipt<div class="kh">បង្កាន់ដៃទទួលប្រាក់</div></div></div>' +
+    var h = '<div class="doc sdoc rcp"><div class="r-top"><img src="' + LOGO + '" alt=""><div class="r-title">Official Receipt</div></div>' +
       '<table class="s-meta"><tr><td></td><td></td><td class="lab">លេខរៀង RECEIPT #:</td><td class="val b hl">' + esc(r.rcp) + "</td></tr>" +
       '<tr><td class="lab">Student Name:</td><td class="b">' + dash(r.name) + '</td><td class="lab">DATE:</td><td class="val">' + fdLong(r.date) + "</td></tr>" +
       '<tr><td class="lab">Company:</td><td>' + dash(s.company) + '</td><td class="lab">Invoice no.</td><td class="val b">' + dash(Object.keys(r.invs).join(", ")) + "</td></tr>" +
@@ -1763,7 +1782,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       '<tr><td class="lab">Schedule :</td><td class="blue">' + dash(l0.sched) + '</td><td class="lab">Payment method</td><td class="val hl blue">' + dash(r.method) + "</td></tr>" +
       '<tr><td></td><td></td><td class="lab">Intake :</td><td class="val b">' + dash(s.intake) + "</td></tr></table>" +
       '<table class="s-items">' + ITEM_HEAD + "<tbody>" + itemRows(r.lines, function (l) { return l.paidN; }, 9) + "</tbody></table>" +
-      '<table class="s-tot"><tr><td rowspan="3" class="st note">' + (S.cfg.rcpNote ? "<b>Note</b>: " + esc(S.cfg.rcpNote) : "") + '</td><td class="tl">សរុប/ Total USD</td><td class="m b tot-hl"><span>USD</span><span>' + usd(r.paid) + "</span></td></tr>" +
+      '<table class="s-tot"><tr><td rowspan="3" class="st note">' + "<b>Note</b>: " + esc(S.cfg.rcpNote || "Payment must be made directly to CamTech's bank account Payment through staff bank account are not permitted.") + '</td><td class="tl">សរុប/ Total USD</td><td class="m b tot-hl"><span>USD</span><span>' + usd(r.paid) + "</span></td></tr>" +
       '<tr><td class="tl">សរុប/ Total KHR</td><td class="m b"><span>KHR</span><span>' + khr(r.paid * rate) + "</span></td></tr>" +
       '<tr><td class="tl">អត្រាប្តូរប្រាក់ Exchange Rate $1 =</td><td class="m b"><span>KHR</span><span>' + khr(rate) + "</span></td></tr></table>" +
       '<div class="s-sign"><div>Customer\'s name and signature</div><div>Seller\'s name and signature</div></div></div>';
