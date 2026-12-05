@@ -1944,7 +1944,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     // text may spill sideways only into empty neighbours: left-aligned text spills right, right-aligned spills left, centred both ways
     var cR = html && clip && clip[1], cL = html && clip && clip[0] && ha !== "left";
     css += "text-align:" + ha + ";vertical-align:" + va + ";white-space:" + (st.w ? "pre-wrap" : "nowrap") + ";" +
-      (st.w ? "overflow:hidden;" : (cR || cL) ? "clip-path:inset(-30px " + (cR ? -2 : -400) + "px -30px " + (cL ? -2 : -400) + "px);" : "");
+      (st.w ? "overflow:hidden;overflow-wrap:anywhere;" : (cR || cL) ? "clip-path:inset(-30px " + (cR ? -2 : -400) + "px -30px " + (cL ? -2 : -400) + "px);" : "");
     // like Excel, text taller than its row is cut at the row's edges instead of making the row taller
     if (html && hpt) html = '<div style="max-height:calc(' + hpt + 'pt - 2px);clip-path:inset(0 -400px);overflow:visible">' + html + "</div>";
     return "<td" + (ent.cs ? ' colspan="' + ent.cs + '"' : "") + (ent.rs ? ' rowspan="' + ent.rs + '"' : "") + ' style="' + css + '">' + html + "</td>";
