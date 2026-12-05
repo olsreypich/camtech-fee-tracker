@@ -2006,7 +2006,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     var st = g.bal <= 0.005 ? ["● PAID", "16A34A"] : g.due && g.due < today() ? ["● OVERDUE", "DC2626"] : ["● UNPAID", "D97706"];
     function dash(v) { return v ? v : "—"; }
     var v = { inv: g.inv, name: g.name || "", issue: g.issue, due: g.due, company: dash(s.company), address: dash(s.address), major: dash(s.major), phone: dash(s.phone),
-      prog: dash(s.prog), sched: dash(g.sched), intake: dash(s.intake), totUsd: g.total, totKhr: Math.round(g.total * rate), rate: rate, words: amountWords(g.total), status: { t: st[0], c: st[1] } };
+      prog: dash(s.prog), sched: dash(g.sched), intake: dash(s.intake), totUsd: g.total, totKhr: Math.round(g.total * rate), rate: rate, words: amountWords(g.total), status: "" };
     g.lines.forEach(function (l, i) { v["n" + i] = i + 1; v["d" + i] = l.fee; v["q" + i] = isNum(l.qty) ? num(l.qty) : 1; v["u" + i] = l.price === "" ? "" : num(l.price); v["a" + i] = num(l.total); });
     printHtml('<div class="doc xldoc" style="max-height:' + xlAvail(XL.inv, 297) + ';overflow:hidden">' + xlSheet(XL.inv, v, g.lines.length, 297) + "</div>", false, "A4", "Invoice " + g.inv + " - " + (g.name || g.reg || ""), xlMargin(XL.inv));
   }
