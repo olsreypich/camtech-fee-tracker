@@ -1996,6 +1996,9 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
             p.runs.map(function (r) { return xlRun(r[0], r[1], 1); }).join("") + "</div>";
         }).join("") + "</div>";
     }).join("");
+    // printed at a reduced scale a 1px line would become thinner than a pixel and the browser drops some of them; keep lines their full width like Excel does
+    function bw(h) { return h.replace(/border-(left|top|right|bottom):(\d+)px/g, function (m, s, w) { return "border-" + s + ":" + (w / zoom).toFixed(3) + "px"; }); }
+    rowsHtml = bw(rowsHtml); draw = bw(draw);
     var colg = "<colgroup>" + sp.cols.map(function (c) { return '<col style="width:' + c + 'px">'; }).join("") + "</colgroup>";
     return '<div class="xl" style="position:relative;width:' + W + 'px;margin:0 auto;clip-path:inset(-3px);zoom:' + zoom + '">' +
       '<table style="table-layout:fixed;border-collapse:collapse;width:' + W + 'px;background:#fff">' + colg + rowsHtml + "</table>" + draw + "</div>";
