@@ -180,7 +180,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
 .doc.land { width: 277mm; }
 .doc.xldoc { width: auto; font-family: inherit; font-size: inherit; color: #000; }
 .xldoc .xl table { margin: 0; border: 0; font-size: 11pt; }
-.xldoc .xl td { padding: 0 3px; overflow: visible; line-height: 1.15; border: 0; background: transparent; word-break: normal; overflow-wrap: normal; height: auto; }
+.xldoc .xl td { padding: 0 3px; overflow: visible; line-height: normal; border: 0; background: transparent; word-break: normal; overflow-wrap: normal; height: auto; }
 .doc + .doc { break-before: page; }
 .doc .dh { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #003665; padding-bottom: 8px; }
 .doc .dh img { height: 46px; }
@@ -1926,7 +1926,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     var body = n === 0 ? "-" + (dec ? "&nbsp;&nbsp;&nbsp;" : "") : Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     return '<span style="display:flex;justify-content:space-between;gap:4px"><span>' + cur + "</span><span>" + (n < 0 ? "(" + body + ")" : body + '<span style="visibility:hidden">)</span>') + "</span></span>";
   }
-  function xlCell(ent, st, val, clip) {
+  function xlCell(ent, st, val, clip, hpt) {
     var css = "font-family:" + xlFam(st.ff) + ";font-size:" + st.fs + "pt;font-weight:" + (st.b ? 700 : 400) + ";" + (st.i ? "font-style:italic;" : "") + (st.u ? "text-decoration:underline;" : "") +
       "color:#" + (st.c || "000000") + ";" + (st.bg ? "background:#" + st.bg + ";" : "");
     ["bl", "bt", "br", "bb"].forEach(function (k, i) { var b = st[k]; if (b) css += "border-" + ["left", "top", "right", "bottom"][i] + ":" + b[0] + "px solid #" + b[1] + ";"; });
@@ -1945,6 +1945,8 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     var cR = html && clip && clip[1], cL = html && clip && clip[0] && ha !== "left";
     css += "text-align:" + ha + ";vertical-align:" + va + ";white-space:" + (st.w ? "pre-wrap" : "nowrap") + ";" +
       (st.w ? "overflow:hidden;" : (cR || cL) ? "clip-path:inset(-30px " + (cR ? -2 : -400) + "px -30px " + (cL ? -2 : -400) + "px);" : "");
+    // like Excel, text taller than its row is cut at the row's edges instead of making the row taller
+    if (html && hpt) html = '<div style="max-height:calc(' + hpt + 'pt - 2px);clip-path:inset(0 -400px);overflow:visible">' + html + "</div>";
     return "<td" + (ent.cs ? ' colspan="' + ent.cs + '"' : "") + (ent.rs ? ' rowspan="' + ent.rs + '"' : "") + ' style="' + css + '">' + html + "</td>";
   }
   /** Draws one sheet (XL.inv or XL.rcp) with the values in vals; item rows repeat when there are more lines than the template has. */
@@ -1961,7 +1963,8 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       var full = {}; rw.cells.forEach(function (ent, i) { if (ent.t || ent.rt || (vs[i] !== undefined && vs[i] !== null && vs[i] !== "")) full[ent.c] = 1; });
       var cells = rw.cells.map(function (ent, i) {
         var clip = [!!(ent.c > 0 && full[ent.c - 1]), !!full[ent.c + (ent.cs || 1)]];
-        return xlCell(ent, sp.styles[ent.s], vs[i], clip);
+        var hpt = rw.h; if (ent.rs) { var k0 = sp.rows.indexOf(rw), n = 1; for (var k = k0 + 1; k < sp.rows.length && n < ent.rs; k++) if (!sp.rows[k].hid) { hpt += sp.rows[k].h; n++; } }
+        return xlCell(ent, sp.styles[ent.s], vs[i], clip, hpt);
       }).join("");
       return '<tr style="height:' + rw.h + 'pt">' + cells + "</tr>";
     }
