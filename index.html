@@ -738,7 +738,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   var SHEET_URL = "https://docs.google.com/spreadsheets/d/1kINYEhtzEXAHnTcbqqzgwxH07bntKysCw5YcJ_JlY8w/edit";
 
   var LS_TOK = "ctft_token", LS_USER = "ctft_user";
-  var APP_VERSION = "2026-12-05.3";   // change on every release; the page compares it with GitHub's copy
+  var APP_VERSION = "2026-12-05.4";   // change on every release; the page compares it with GitHub's copy
   var S = { token: "", raw: null, M: null, cfg: null, page: "", sub: {}, cache: {} };
   var CT = window.CT;
 
@@ -768,7 +768,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     totalKHR: ["Total KHR", "សរុបជារៀល"], billTo: ["Billed to", "ចេញជូន"], invoiced: ["Invoiced", "ទឹកប្រាក់វិក្កយបត្រ"], pastDue: ["Past-due AR", "ប្រាក់ត្រូវទទួលហួសកាលកំណត់"],
     arBal: ["AR balance", "សមតុល្យប្រាក់ត្រូវទទួល"], paidNoAmt: ["Paid on lines with no invoice amount", "ប្រាក់បង់លើជួរគ្មានទឹកប្រាក់វិក្កយបត្រ"],
     studyYear: ["Study year", "ឆ្នាំសិក្សា"], term: ["Term", "វគ្គ"], intakeRep: ["Intake report", "របាយការណ៍ជំនាន់ចូលរៀន"], arRep: ["Accounts receivable report", "របាយការណ៍គណនីត្រូវទទួល"], aging: ["AR aging", "អាយុកាលគណនីត្រូវទទួល"], agingRep: ["AR aging report", "របាយការណ៍អាយុកាលគណនីត្រូវទទួល"], asOf: ["As of", "គិតត្រឹម"], notDue: ["Not yet due", "មិនទាន់ដល់កំណត់"], daysOver: ["Days overdue", "ចំនួនថ្ងៃហួសកំណត់"], bucket: ["Aging bucket", "ក្រុមអាយុកាល"], credit: ["Credit balances", "សមតុល្យឥណទាន"],
-    dailyRep: ["Daily report", "របាយការណ៍ប្រចាំថ្ងៃ"], checks: ["Data checks", "ការត្រួតពិនិត្យទិន្នន័យ"], profile: ["Student profile", "ប្រវត្តិរូបនិស្សិត"],
+    dailyRep: ["Daily report", "របាយការណ៍ប្រចាំថ្ងៃ"], levelRep: ["Programme level", "កម្រិតកម្មវិធីសិក្សា"], checks: ["Data checks", "ការត្រួតពិនិត្យទិន្នន័យ"], profile: ["Student profile", "ប្រវត្តិរូបនិស្សិត"],
     statement: ["Statement of account", "របាយការណ៍គណនីនិស្សិត"], prepared: ["Prepared by", "រៀបចំដោយ"], checkedBy: ["Checked by", "ត្រួតពិនិត្យដោយ"], approved: ["Approved by", "អនុម័តដោយ"],
     custSign: ["Customer's signature and name", "ហត្ថលេខា និងឈ្មោះអតិថិជន"], sellerSign: ["Seller's signature and name", "ហត្ថលេខា និងឈ្មោះអ្នកលក់"],
     payOpts: ["Payment options", "ជម្រើសនៃការបង់ប្រាក់"], generated: ["Generated", "បង្កើតនៅ"], period: ["Period", "កំឡុងពេល"], from: ["From", "ចាប់ពី"], to: ["To", "ដល់"],
@@ -1162,7 +1162,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     { sec: ["Setup", "ការកំណត់"], items: ["lists", "admin"] }
   ];
   var NAV_SUBS = {
-    reports: [["intake", "intakeRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]],
+    reports: [["intake", "intakeRep"], ["level", "levelRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]],
     alerts: [["send", ["Send reminders", "ផ្ញើការរំលឹក"]], ["log", ["Sent emails", "អ៊ីមែលដែលបានផ្ញើ"]]],
     lists: [["fees", "fees"], ["majors", "majors"], ["schools", "schools"], ["targets", "targets"]],
     admin: [["users", "users"], ["perms", "perms"], ["settings", "settings"], ["backup", ["Backups", "ការបម្រុងទុក"]], ["log", "auditLog"]]
@@ -2138,12 +2138,78 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   RENDER.reports = function (el) {
     var sub = S.sub.reports || "intake";
     el.innerHTML = '<div class="head"><h2>' + L("reports") + '</h2></div><div class="sub" id="rpSub">' +
-      [["intake", "intakeRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]].map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (sub === x[0] ? "on" : "") + '">' + esc(en(x[1])) + ' <span class="small" style="font-weight:400">' + esc(kh(x[1])) + "</span></button>"; }).join("") +
+      [["intake", "intakeRep"], ["level", "levelRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]].map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (sub === x[0] ? "on" : "") + '">' + esc(en(x[1])) + ' <span class="small" style="font-weight:400">' + esc(kh(x[1])) + "</span></button>"; }).join("") +
       '</div><div id="rpBody"></div>';
     $("rpSub").onclick = function (ev) { var b = ev.target.closest("[data-sub]"); if (b) { S.sub.reports = b.getAttribute("data-sub"); render(); } };
-    ({ intake: repIntake, ar: repAR, aging: repAging, daily: repDaily, checks: repChecks })[sub]($("rpBody"));
+    ({ intake: repIntake, level: repLevel, ar: repAR, aging: repAging, daily: repDaily, checks: repChecks })[sub]($("rpBody"));
   };
 
+  /* ---------------- Programme level: B. Sc = Undergraduate · M. Sc and PhD = Graduate ---------------- */
+  function progLevel(p) {
+    var k = String(p || "").replace(/[\s.]/g, "").toLowerCase();
+    if (k === "bsc") return ["Undergraduate", "B. Sc"];
+    if (k === "msc") return ["Graduate", "M. Sc"];
+    if (k === "phd") return ["Graduate", "PhD"];
+    return k ? ["Other", String(p)] : ["Not set", "Programme not set"];
+  }
+  var LEVELS = [["Undergraduate", "ថ្នាក់បរិញ្ញាបត្រ", ["B. Sc"]], ["Graduate", "ថ្នាក់ក្រោយឧត្តមសិក្សា", ["M. Sc", "PhD"]], ["Other", "ផ្សេងៗ", []], ["Not set", "មិនទាន់កំណត់", ["Programme not set"]]];
+  function repLevel(el) {
+    var ints = intakes(), sel = S.cache.lvInt || "All intakes", rjOpt = S.cache.lvRj || "all";
+    var list = S.M.students.filter(function (s) { return (sel === "All intakes" || s.intake === sel) && (rjOpt === "all" || !s.rs); });
+    var G = {};   // level -> programme -> students
+    list.forEach(function (s) { var lv = progLevel(s.prog); ((G[lv[0]] = G[lv[0]] || {})[lv[1]] = G[lv[0]][lv[1]] || []).push(s); });
+    var levels = LEVELS.map(function (L0) {
+      var progs = uniq(L0[2].concat(Object.keys(G[L0[0]] || {}))).filter(function (p) { return (G[L0[0]] || {})[p] || L0[0] !== "Other"; });
+      return { name: L0[0], kh: L0[1], progs: progs.map(function (p) { var a = ((G[L0[0]] || {})[p] || []).slice().sort(function (x, y) { return natSort(x.major, y.major) || natSort(x.name, y.name); }); return { name: p, list: a }; }) };
+    }).filter(function (l) { return l.name === "Undergraduate" || l.name === "Graduate" || l.progs.some(function (p) { return p.list.length; }); });
+    function sum(a) { return a.reduce(function (t, s) { t.n++; t.billed += num(s.billed); t.paid += num(s.paid); t.bal += num(s.bal); return t; }, { n: 0, billed: 0, paid: 0, bal: 0 }); }
+    function all(l) { return l.progs.reduce(function (a, p) { return a.concat(p.list); }, []); }
+    var grand = sum(list);
+    function cells(t) { return '<td class="n">' + int(t.n) + '</td><td class="n">' + usd(t.billed) + '</td><td class="n">' + usd(t.paid) + '</td><td class="n">' + usd(t.bal) + "</td>"; }
+    function summary() {
+      return "<table><thead><tr><th>Level / កម្រិត</th><th>Programme / កម្មវិធីសិក្សា</th><th class=\"n\">Students / និស្សិត</th><th class=\"n\">Billed / បានចេញវិក្កយបត្រ</th><th class=\"n\">Paid / បានបង់</th><th class=\"n\">Balance / សមតុល្យ</th></tr></thead><tbody>" +
+        levels.map(function (l) {
+          return l.progs.map(function (p, i) { return "<tr>" + (i === 0 ? '<td rowspan="' + l.progs.length + '"><b>' + esc(l.name) + '</b><br><span class="kh">' + esc(l.kh) + "</span></td>" : "") + "<td>" + esc(p.name) + "</td>" + cells(sum(p.list)) + "</tr>"; }).join("") +
+            '<tr class="tot"><td colspan="2">Total ' + esc(l.name) + "</td>" + cells(sum(all(l))) + "</tr>";
+        }).join("") + '<tr class="tot"><td colspan="2"><b>Grand total / សរុបរួម</b></td>' + cells(grand) + "</tr></tbody></table>";
+    }
+    function listTable(a) {
+      return '<table><thead><tr><th class="n">#</th><th>Reg No</th><th>Student ID</th><th>Name / ឈ្មោះ</th><th>Gender</th><th>Major / ជំនាញ</th><th>Intake</th><th>Year</th><th class="n">Scholarship</th><th class="n">Billed</th><th class="n">Paid</th><th class="n">Balance</th></tr></thead><tbody>' +
+        a.map(function (s, i) { return '<tr><td class="n">' + (i + 1) + "</td><td>" + esc(s.reg) + "</td><td>" + esc(s.sid) + "</td><td>" + esc(s.name) + "</td><td>" + esc(s.gender) + "</td><td>" + esc(s.major) + "</td><td>" + esc(s.intake) + "</td><td>" + esc(s.curYear) + '</td><td class="n">' + (num(s.schol) ? Math.round(num(s.schol) * 100) + "%" : "–") + '</td><td class="n">' + usd(s.billed) + '</td><td class="n">' + usd(s.paid) + '</td><td class="n">' + usd(s.bal) + "</td></tr>"; }).join("") +
+        (a.length ? "" : '<tr><td colspan="12" class="muted">No students.</td></tr>') + "</tbody></table>";
+    }
+    el.innerHTML = '<div class="card tight bar" style="margin-top:10px"><label class="f">' + L("intake") + '<select id="lvI">' + opts(["All intakes"].concat(ints), sel) + "</select></label>" +
+      '<label class="f">Students<select id="lvR">' + opts([["all", "All students"], ["norj", "Without reject / suspend"]], rjOpt) + "</select></label>" +
+      '<button class="btn" id="lvP"><i class="ti ti-printer"></i> Print</button><button class="btn" id="lvX"><i class="ti ti-file-spreadsheet"></i> Excel</button>' +
+      '<span class="small muted">B. Sc → Undergraduate · M. Sc and PhD → Graduate</span></div>' +
+      '<div class="kpis" style="margin-top:12px">' + levels.map(function (l) { var t = sum(all(l)); return kpiTile(l.name, int(t.n), l.kh + " · " + l.progs.map(function (p) { return p.name + " " + int(p.list.length); }).join(" · ")); }).join("") +
+      kpiTile("Total", int(grand.n), "សរុប") + "</div>" +
+      '<div class="card" style="margin-top:12px"><h3>Summary by level <span class="kh">សង្ខេបតាមកម្រិត</span></h3><div class="tbl-wrap">' + summary() + "</div></div>" +
+      levels.map(function (l) {
+        return '<div class="card" style="margin-top:12px"><h3>' + esc(l.name) + ' <span class="kh">' + esc(l.kh) + "</span></h3>" +
+          l.progs.map(function (p) { return "<details" + (p.list.length <= 60 ? " open" : "") + ' style="margin-top:8px"><summary><b>' + esc(p.name) + "</b> · " + int(p.list.length) + ' students</summary><div class="tbl-wrap">' + listTable(p.list) + "</div></details>"; }).join("") + "</div>";
+      }).join("");
+    $("lvI").onchange = function () { S.cache.lvInt = $("lvI").value; render(); };
+    $("lvR").onchange = function () { S.cache.lvRj = $("lvR").value; render(); };
+    $("lvP").onclick = function () {
+      printHtml('<div class="doc land">' + docHead("levelRep", esc(sel) + (rjOpt === "all" ? "" : " · without reject / suspend")) +
+        "<h4>សង្ខេបតាមកម្រិត / Summary by level</h4>" + summary() +
+        levels.map(function (l) { return l.progs.filter(function (p) { return p.list.length; }).map(function (p) { return "<h4>" + esc(l.kh) + " / " + esc(l.name) + " · " + esc(p.name) + " (" + int(p.list.length) + ")</h4>" + listTable(p.list); }).join(""); }).join("") +
+        '<div class="sign three"><div>' + PL("prepared") + "</div><div>" + PL("checkedBy") + "</div><div>" + PL("approved") + "</div></div>" + docFoot("Programme level report · " + sel) + "</div>", true, "A4", "CamTech Programme level " + sel);
+    };
+    $("lvX").onclick = function () {
+      var s1 = [["Level", "Programme", "Students", "Billed", "Paid", "Balance"]];
+      levels.forEach(function (l) { l.progs.forEach(function (p) { var t = sum(p.list); s1.push([l.name, p.name, t.n, t.billed, t.paid, t.bal]); }); var t = sum(all(l)); s1.push(["Total " + l.name, "", t.n, t.billed, t.paid, t.bal]); });
+      s1.push(["Grand total", "", grand.n, grand.billed, grand.paid, grand.bal]);
+      var sheets = [["Summary", s1]];
+      levels.forEach(function (l) {
+        var rows = [["Programme", "#", "Reg No", "Student ID", "Name", "Gender", "Major", "Intake", "Year", "Scholarship", "Billed", "Paid", "Balance"]];
+        l.progs.forEach(function (p) { p.list.forEach(function (s, i) { rows.push([p.name, i + 1, s.reg, s.sid, s.name, s.gender, s.major, s.intake, s.curYear, num(s.schol), num(s.billed), num(s.paid), num(s.bal)]); }); });
+        sheets.push([l.name, rows]);
+      });
+      exportXlsx("CamTech_Programme_level_" + sel.replace(/\s+/g, "_") + ".xlsx", sheets);
+    };
+  }
   function planCols() { return S.cfg.plans.map(function (p) { return [String(p), Math.round(p * 100) + "%"]; }).concat([["full", en("fullPay")]]); }
   function majorRows(I) {
     var names = uniq(S.majors.map(function (m) { return m.major; })), out = {}, other = { reserved: 0, rejected: 0, total: 0 };
