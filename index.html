@@ -58,6 +58,38 @@ nav.tabs button small { font-weight: 400; color: var(--muted); font-size: 11.5px
 nav.tabs button:hover { box-shadow: 0 4px 10px rgba(0,54,101,.18); }
 nav.tabs button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 nav.tabs button.on small { color: color-mix(in srgb, var(--accent-ink) 75%, transparent); }
+/* left sidebar (like QuickBooks) */
+.shell { display: flex; align-items: flex-start; }
+.shell > .wrap { flex: 1; min-width: 0; }
+aside.side { flex: 0 0 240px; width: 240px; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line);
+  border-left: 5px solid var(--accent); padding: 14px 10px 28px; z-index: 6; }
+aside.side .newbtn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--ink); border-radius: 20px; background: transparent;
+  color: var(--ink); font: inherit; font-weight: 700; padding: 6px 10px; cursor: pointer; }
+aside.side .newbtn:hover { background: var(--accent-soft); }
+.newmenu { margin: 6px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px rgba(16,24,40,.14); padding: 4px; }
+.newmenu button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 8px 10px; border-radius: 6px; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.newmenu button:hover { background: var(--accent-soft); }
+aside.side .sec { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin: 18px 10px 6px; }
+aside.side .sec .kh { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+aside.side .it { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: 6px; text-align: left;
+  font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; line-height: 1.25; }
+aside.side .it small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+aside.side .it:hover { background: var(--accent-soft); }
+aside.side .it.on { background: var(--accent-soft); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+aside.side .it .chev { margin-left: auto; transition: transform .15s; color: var(--muted); }
+aside.side .it.open .chev { transform: rotate(90deg); }
+aside.side .subs { margin: 2px 0 6px; }
+aside.side .subs .it { padding: 6px 10px 6px 40px; font-size: 13px; }
+.navtoggle { background: transparent; border: 1px solid color-mix(in srgb, var(--band-ink) 35%, transparent); color: var(--band-ink); border-radius: 8px; padding: 4px 8px; cursor: pointer; margin-right: 10px; }
+body.nav-collapsed aside.side { display: none; }
+.navbg { display: none; }
+@media (max-width: 900px) {
+  aside.side { position: fixed; left: 0; top: 0; height: 100vh; transform: translateX(-105%); transition: transform .2s; box-shadow: 0 0 30px rgba(0,0,0,.25); z-index: 40; }
+  body.nav-open aside.side { transform: none; }
+  body.nav-open .navbg { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 39; }
+  body.nav-collapsed aside.side { display: block; }
+}
+@media print { aside.side, .navbg { display: none !important; } }
 .ti { font-size: 1.15em; vertical-align: -2px; }
 h2 { font-family: var(--font-display); font-size: 21px; margin: 0; }
 h2 .kh, h3 .kh { font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: .72em; margin-left: 6px; }
@@ -269,8 +301,8 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       <button class="btn ghost small" id="btnPw"><i class="ti ti-key"></i> Password</button>
       <button class="btn ghost small" id="btnOut"><i class="ti ti-logout"></i> Sign out</button></div>
   </div></div>
-  <div class="tabbar"><div class="inner"><nav class="tabs" id="tabs"></nav></div></div>
-  <div class="wrap" id="page"></div>
+  <div class="shell"><aside class="side" id="side"><nav id="tabs"></nav></aside><div class="navbg" id="navbg"></div>
+  <div class="wrap" id="page"></div></div>
 </div>
 <div id="print"></div>
 <script>
@@ -1118,12 +1150,69 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     if (!vp.some(function (p) { return p.id === want; })) want = vp.length ? vp[0].id : "";
     go(want);
   }
+  /* ---------------- left sidebar (sections, items, sub-pages, + New) ---------------- */
+  var NAV = [
+    { sec: null, items: ["dash"] },
+    { sec: ["Your records", "កំណត់ត្រា"], items: ["students", "invoices", "payments", "rejects"] },
+    { sec: ["Reports & alerts", "របាយការណ៍"], items: ["reports", "alerts"] },
+    { sec: ["Setup", "ការកំណត់"], items: ["lists", "admin"] }
+  ];
+  var NAV_SUBS = {
+    reports: [["intake", "intakeRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]],
+    alerts: [["send", ["Send reminders", "ផ្ញើការរំលឹក"]], ["log", ["Sent emails", "អ៊ីមែលដែលបានផ្ញើ"]]],
+    lists: [["fees", "fees"], ["majors", "majors"], ["schools", "schools"], ["targets", "targets"]],
+    admin: [["users", "users"], ["perms", "perms"], ["settings", "settings"], ["backup", ["Backups", "ការបម្រុងទុក"]], ["log", "auditLog"]]
+  };
+  var NAV_DEFAULT = { reports: "intake", alerts: "send", lists: "fees", admin: "users" };
+  function navLab(k) { return Array.isArray(k) ? k : [en(k), kh(k)]; }
   function drawTabs() {
-    $("tabs").innerHTML = visiblePages().map(function (p) {
-      return '<button data-go="' + p.id + '" class="' + (S.page === p.id ? "on" : "") + '"><i class="ti ' + p.icon + '"></i><span>' + esc(en(p.id)) + " <small>" + esc(kh(p.id)) + "</small></span></button>";
-    }).join("");
+    var vp = visiblePages(), ids = vp.map(function (p) { return p.id; }), open = S.cache.navOpen || (S.cache.navOpen = {});
+    if (NAV_SUBS[S.page]) open[S.page] = true;
+    var news = [];
+    if (lvl("invoices") >= 2) news.push(["invoice", "ti-file-plus", "Invoice · វិក្កយបត្រ"]);
+    if (lvl("payments") >= 2) news.push(["payment", "ti-cash", "Payment · ការបង់ប្រាក់"]);
+    if (lvl("students") >= 2) news.push(["student", "ti-user-plus", "Student · និស្សិត"]);
+    if (lvl("rejects") >= 2) news.push(["reject", "ti-user-x", "Reject / suspend · បដិសេធ / ព្យួរ"]);
+    var h = news.length ? '<button class="newbtn" data-newmenu><i class="ti ti-plus"></i> New · ថ្មី</button>' +
+      (S.cache.newOpen ? '<div class="newmenu">' + news.map(function (n) { return '<button data-new="' + n[0] + '"><i class="ti ' + n[1] + '"></i> ' + esc(n[2]) + "</button>"; }).join("") + "</div>" : "") : "";
+    NAV.forEach(function (g) {
+      var items = g.items.filter(function (id) { return ids.indexOf(id) >= 0; });
+      if (!items.length) return;
+      if (g.sec) h += '<div class="sec">' + esc(g.sec[0]) + '<span class="kh">' + esc(g.sec[1]) + "</span></div>";
+      items.forEach(function (id) {
+        var p = vp.filter(function (x) { return x.id === id; })[0], subs = NAV_SUBS[id], isOpen = subs && open[id];
+        h += '<button class="it' + (S.page === id && !subs ? " on" : "") + (isOpen ? " open" : "") + '" ' + (subs ? 'data-toggle="' + id + '"' : 'data-go="' + id + '"') + '><i class="ti ' + p.icon + '"></i><span>' +
+          esc(en(id)) + "<small>" + esc(kh(id)) + "</small></span>" + (subs ? '<i class="ti ti-chevron-right chev"></i>' : "") + "</button>";
+        if (isOpen) h += '<div class="subs">' + subs.map(function (x) {
+          var l = navLab(x[1]), cur = S.page === id && (S.sub[id] || NAV_DEFAULT[id]) === x[0];
+          return '<button class="it' + (cur ? " on" : "") + '" data-go="' + id + '" data-sub="' + x[0] + '"><span>' + esc(l[0]) + (l[1] ? "<small>" + esc(l[1]) + "</small>" : "") + "</span></button>";
+        }).join("") + "</div>";
+      });
+    });
+    $("tabs").innerHTML = h;
   }
-  $("tabs").addEventListener("click", function (ev) { var b = ev.target.closest("[data-go]"); if (b) go(b.getAttribute("data-go")); });
+  function closeNavMobile() { document.body.classList.remove("nav-open"); }
+  $("tabs").addEventListener("click", function (ev) {
+    var b;
+    if ((b = ev.target.closest("[data-newmenu]"))) { S.cache.newOpen = !S.cache.newOpen; drawTabs(); return; }
+    if ((b = ev.target.closest("[data-new]"))) {
+      var k = b.getAttribute("data-new"); S.cache.newOpen = false; closeNavMobile();
+      if (k === "invoice") { go("invoices"); invoiceForm(null, ""); }
+      else if (k === "payment") { go("payments"); paymentForm("", ""); }
+      else if (k === "student") { go("students"); studentForm(null); }
+      else if (k === "reject") { go("rejects"); rejectForm(null); }
+      return;
+    }
+    if ((b = ev.target.closest("[data-toggle]"))) { var t = b.getAttribute("data-toggle"), o = S.cache.navOpen || (S.cache.navOpen = {}); o[t] = !o[t]; if (o[t] && S.page !== t) { go(t); return; } drawTabs(); return; }
+    if ((b = ev.target.closest("[data-go]"))) { closeNavMobile(); go(b.getAttribute("data-go"), b.getAttribute("data-sub") || undefined); }
+  });
+  document.querySelector("#app .brand").insertAdjacentHTML("afterbegin", '<button class="navtoggle" id="btnNav" title="Show or hide the menu"><i class="ti ti-menu-2"></i></button>');
+  $("btnNav").addEventListener("click", function () {
+    if (window.matchMedia("(max-width: 900px)").matches) document.body.classList.toggle("nav-open");
+    else { document.body.classList.toggle("nav-collapsed"); try { localStorage.setItem("ctft_nav", document.body.classList.contains("nav-collapsed") ? "0" : "1"); } catch (e) {} }
+  });
+  $("navbg").addEventListener("click", closeNavMobile);
+  try { if (localStorage.getItem("ctft_nav") === "0") document.body.classList.add("nav-collapsed"); } catch (e) {}
   function go(page, sub) {
     S.page = page; if (sub) S.sub[page] = sub;
     try { history.replaceState(null, "", "#" + page); } catch (e) {}
@@ -1131,6 +1220,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   }
   function render() {
     if (!S.raw) return;
+    drawTabs();
     var fn = RENDER[S.page];
     if (!fn) { $("page").innerHTML = '<div class="card empty">Your role has no pages yet. Ask an Admin.</div>'; return; }
     fn($("page"));
