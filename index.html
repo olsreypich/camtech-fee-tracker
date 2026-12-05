@@ -1908,9 +1908,12 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     "Content": XL_KH + ', serif', "Khmer OS Content": XL_KH + ', serif', "Khmer OS Moul": '\'Khmer OS Moul\', \'Moul\', serif', "Khmer": '\'Khmer\', \'Khmer OS\', ' + XL_KH + ', serif'
   };
   function xlFam(f) { return (XL_FONT[f] || "'" + f + "', Arial") + ", " + XL_KH; }
-  function xlRun(text, st) {
+  // text boxes (the invoice letterhead): Excel shows their Khmer text in Windows' Khmer UI, as in Book1
+  var XL_KUI = "'Khmer UI', 'Leelawadee UI', 'Noto Sans Khmer', sans-serif";
+  function xlRun(text, st, box) {
     var css = "";
-    if (st.ff) css += "font-family:" + xlFam(st.ff) + ";";
+    if (box) css += "font-family:" + (/^(Content|Khmer|Khmer OS.*)$/.test(st.ff || "") ? XL_KUI : (XL_FONT[st.ff] || "'" + st.ff + "', Arial").replace(/, (serif|sans-serif)$/, "") + ", " + XL_KUI) + ";";
+    else if (st.ff) css += "font-family:" + xlFam(st.ff) + ";";
     if (st.fs) css += "font-size:" + st.fs + "pt;";
     if (st.b !== undefined) css += "font-weight:" + (st.b ? 700 : 400) + ";";
     if (st.c) css += "color:#" + st.c + ";";
@@ -1987,7 +1990,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       return '<div style="position:absolute;left:' + d.x + "px;top:" + d.y + "px;width:" + d.w + "px;height:" + d.h + 'px;padding:4.8px 9.6px;box-sizing:border-box;overflow:visible">' +
         d.p.map(function (p) {
           return '<div style="text-align:' + (p.al === "ctr" ? "center" : p.al === "r" ? "right" : "left") + ";padding-left:" + p.ml + "px;margin-top:" + p.sb + 'pt;line-height:1.2;min-height:1em">' +
-            p.runs.map(function (r) { return xlRun(r[0], r[1]); }).join("") + "</div>";
+            p.runs.map(function (r) { return xlRun(r[0], r[1], 1); }).join("") + "</div>";
         }).join("") + "</div>";
     }).join("");
     var colg = "<colgroup>" + sp.cols.map(function (c) { return '<col style="width:' + c + 'px">'; }).join("") + "</colgroup>";
