@@ -738,7 +738,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   var SHEET_URL = "https://docs.google.com/spreadsheets/d/1kINYEhtzEXAHnTcbqqzgwxH07bntKysCw5YcJ_JlY8w/edit";
 
   var LS_TOK = "ctft_token", LS_USER = "ctft_user";
-  var APP_VERSION = "2026-12-05.4";   // change on every release; the page compares it with GitHub's copy
+  var APP_VERSION = "2026-12-05.5";   // change on every release; the page compares it with GitHub's copy
   var S = { token: "", raw: null, M: null, cfg: null, page: "", sub: {}, cache: {} };
   var CT = window.CT;
 
@@ -768,7 +768,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     totalKHR: ["Total KHR", "សរុបជារៀល"], billTo: ["Billed to", "ចេញជូន"], invoiced: ["Invoiced", "ទឹកប្រាក់វិក្កយបត្រ"], pastDue: ["Past-due AR", "ប្រាក់ត្រូវទទួលហួសកាលកំណត់"],
     arBal: ["AR balance", "សមតុល្យប្រាក់ត្រូវទទួល"], paidNoAmt: ["Paid on lines with no invoice amount", "ប្រាក់បង់លើជួរគ្មានទឹកប្រាក់វិក្កយបត្រ"],
     studyYear: ["Study year", "ឆ្នាំសិក្សា"], term: ["Term", "វគ្គ"], intakeRep: ["Intake report", "របាយការណ៍ជំនាន់ចូលរៀន"], arRep: ["Accounts receivable report", "របាយការណ៍គណនីត្រូវទទួល"], aging: ["AR aging", "អាយុកាលគណនីត្រូវទទួល"], agingRep: ["AR aging report", "របាយការណ៍អាយុកាលគណនីត្រូវទទួល"], asOf: ["As of", "គិតត្រឹម"], notDue: ["Not yet due", "មិនទាន់ដល់កំណត់"], daysOver: ["Days overdue", "ចំនួនថ្ងៃហួសកំណត់"], bucket: ["Aging bucket", "ក្រុមអាយុកាល"], credit: ["Credit balances", "សមតុល្យឥណទាន"],
-    dailyRep: ["Daily report", "របាយការណ៍ប្រចាំថ្ងៃ"], levelRep: ["Programme level", "កម្រិតកម្មវិធីសិក្សា"], checks: ["Data checks", "ការត្រួតពិនិត្យទិន្នន័យ"], profile: ["Student profile", "ប្រវត្តិរូបនិស្សិត"],
+    dailyRep: ["Daily report", "របាយការណ៍ប្រចាំថ្ងៃ"], levelRep: ["Programme level", "កម្រិតកម្មវិធីសិក្សា"], moveRep: ["Student movement report", "របាយការណ៍ចលនានិស្សិត"], movements: ["Student movement", "ចលនានិស្សិត"], checks: ["Data checks", "ការត្រួតពិនិត្យទិន្នន័យ"], profile: ["Student profile", "ប្រវត្តិរូបនិស្សិត"],
     statement: ["Statement of account", "របាយការណ៍គណនីនិស្សិត"], prepared: ["Prepared by", "រៀបចំដោយ"], checkedBy: ["Checked by", "ត្រួតពិនិត្យដោយ"], approved: ["Approved by", "អនុម័តដោយ"],
     custSign: ["Customer's signature and name", "ហត្ថលេខា និងឈ្មោះអតិថិជន"], sellerSign: ["Seller's signature and name", "ហត្ថលេខា និងឈ្មោះអ្នកលក់"],
     payOpts: ["Payment options", "ជម្រើសនៃការបង់ប្រាក់"], generated: ["Generated", "បង្កើតនៅ"], period: ["Period", "កំឡុងពេល"], from: ["From", "ចាប់ពី"], to: ["To", "ដល់"],
@@ -927,6 +927,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     S.students = rowsToObj(raw.students);
     S.lines = rowsToObj(raw.lines);
     S.rejects = rowsToObj(raw.rejects);
+    S.moves = rowsToObj(raw.movements);
     S.fees = (raw.fees || []).map(function (r) { return { desc: r[0], price: r[1], cat: r[2], active: r[3] }; });
     S.majors = (raw.majors || []).map(function (r) { return { major: r[0], prog: r[1], group: r[2], faculty: r[3], tuition: r[4], active: r[5] }; });
     S.schools = (raw.schools || []).map(function (r) { return { name: r[0], type: r[1], group: r[2] }; });
@@ -1138,6 +1139,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     { id: "students", icon: "ti-school", area: "students" },
     { id: "invoices", icon: "ti-file-invoice", area: "invoices" },
     { id: "payments", icon: "ti-cash", area: "payments" },
+    { id: "movements", icon: "ti-arrows-exchange", area: "students" },
     { id: "rejects", icon: "ti-user-x", area: "rejects" },
     { id: "reports", icon: "ti-report-analytics", area: "reports" },
     { id: "alerts", icon: "ti-mail", area: "email" },
@@ -1157,12 +1159,12 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   /* ---------------- left sidebar (sections, items, sub-pages, + New) ---------------- */
   var NAV = [
     { sec: null, items: ["dash"] },
-    { sec: ["Your records", "កំណត់ត្រា"], items: ["students", "invoices", "payments", "rejects"] },
+    { sec: ["Your records", "កំណត់ត្រា"], items: ["students", "invoices", "payments", "movements", "rejects"] },
     { sec: ["Reports & alerts", "របាយការណ៍"], items: ["reports", "alerts"] },
     { sec: ["Setup", "ការកំណត់"], items: ["lists", "admin"] }
   ];
   var NAV_SUBS = {
-    reports: [["intake", "intakeRep"], ["level", "levelRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]],
+    reports: [["intake", "intakeRep"], ["level", "levelRep"], ["move", "moveRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]],
     alerts: [["send", ["Send reminders", "ផ្ញើការរំលឹក"]], ["log", ["Sent emails", "អ៊ីមែលដែលបានផ្ញើ"]]],
     lists: [["fees", "fees"], ["majors", "majors"], ["schools", "schools"], ["targets", "targets"]],
     admin: [["users", "users"], ["perms", "perms"], ["settings", "settings"], ["backup", ["Backups", "ការបម្រុងទុក"]], ["log", "auditLog"]]
@@ -1176,6 +1178,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     if (lvl("invoices") >= 2) news.push(["invoice", "ti-file-plus", "Invoice · វិក្កយបត្រ"]);
     if (lvl("payments") >= 2) news.push(["payment", "ti-cash", "Payment · ការបង់ប្រាក់"]);
     if (lvl("students") >= 2) news.push(["student", "ti-user-plus", "Student · និស្សិត"]);
+    if (lvl("students") >= 2 || lvl("invoices") >= 2) news.push(["movement", "ti-arrows-exchange", "Student movement · ចលនានិស្សិត"]);
     if (lvl("rejects") >= 2) news.push(["reject", "ti-user-x", "Reject / suspend · បដិសេធ / ព្យួរ"]);
     var h = news.length ? '<button class="newbtn" data-newmenu><i class="ti ti-plus"></i> New · ថ្មី</button>' +
       (S.cache.newOpen ? '<div class="newmenu">' + news.map(function (n) { return '<button data-new="' + n[0] + '"><i class="ti ' + n[1] + '"></i> ' + esc(n[2]) + "</button>"; }).join("") + "</div>" : "") : "";
@@ -1205,6 +1208,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       else if (k === "payment") { go("payments"); paymentForm("", ""); }
       else if (k === "student") { go("students"); studentForm(null); }
       else if (k === "reject") { go("rejects"); rejectForm(null); }
+      else if (k === "movement") { go("movements"); moveForm(null); }
       return;
     }
     if ((b = ev.target.closest("[data-toggle]"))) { var t = b.getAttribute("data-toggle"), o = S.cache.navOpen || (S.cache.navOpen = {}); o[t] = !o[t]; if (o[t] && S.page !== t) { go(t); return; } drawTabs(); return; }
@@ -1234,6 +1238,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     if (j.students) S.raw.students = j.students;
     if (j.lines) S.raw.lines = j.lines;
     if (j.rejects) S.raw.rejects = j.rejects;
+    if (j.movements) S.raw.movements = j.movements;
     if (j.settings) S.raw.settings = j.settings;
     ingest(S.raw);
     setSync("ok", "Saved " + timeNow());
@@ -1599,7 +1604,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
       '<label class="f">' + L("schol") + '<select id="fSch">' + opts(schOpts.concat([["__text", "Other / text (type below)"]]), schVal, "–") + '</select><input id="fSchT" placeholder="e.g. Check, Full Pay" value="' + esc(isNum(s.schol) ? "" : s.schol || "") + '"' + (schVal === "__text" ? "" : ' class="hide"') + "></label>" +
       field("note", "fSchN", s.scholNote) +
       '<label class="f">' + L("curYear") + '<select id="fCY">' + opts(S.cfg.lists["Current year"] || ["Y1", "Y2", "Y3", "Y4"], s.curYear, "–") + "</select></label>" +
-      '<label class="f">' + L("status") + '<select id="fSt">' + opts(S.cfg.lists["Student status"] || ["Active"], s.studentStatus, "–") + "</select></label>" +
+      '<label class="f">' + L("status") + '<select id="fSt">' + opts(uniq((S.cfg.lists["Student status"] || ["Active"]).concat(MOVES.map(function (m) { return m[0]; }), [s.studentStatus || ""])), s.studentStatus, "–") + "</select></label>" +
       field("tuition", "fTui", s.tuition, 'type="number" step="0.01"') + field("phone", "fPh", s.phone) + field("email", "fEm", s.email, 'type="email"') + field("company", "fCo", s.company) +
       '<label class="f">' + L("hs") + '<input id="fHs" list="dlHs" value="' + esc(s.hs || "") + '"><datalist id="dlHs">' + S.schools.map(function (h) { return '<option value="' + esc(h.name) + '">'; }).join("") + "</datalist></label>" +
       '<label class="f wide">' + L("address") + '<input id="fAd" value="' + esc(s.address || "") + '"></label>' +
@@ -2133,15 +2138,138 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   }
 
   /* =====================================================================================
+   * STUDENT MOVEMENT (billing): Register · Active · Drop · Suspend · Exchange, each with From / To dates.
+   * The student's Status follows their latest movement (the server updates it).
+   * ===================================================================================== */
+  var MOVES = [["Register", "ចុះឈ្មោះ"], ["Active", "កំពុងសិក្សា"], ["Drop", "បោះបង់"], ["Suspend", "ព្យួរ"], ["Exchange", "ផ្លាស់ប្តូរ"]];
+  function moveKh(m) { var x = MOVES.filter(function (y) { return y[0] === m; })[0]; return x ? x[1] : ""; }
+  function canMove() { return lvl("students") >= 2 || lvl("invoices") >= 2; }
+  function moveRows(showVoid) {
+    return (S.moves || []).filter(function (r) { return showVoid ? r.status === "Void" : r.status !== "Void"; }).map(function (r) {
+      var s = S.M.stuMap[r.reg] || {};
+      return Object.assign({}, r, { intake: s.intake || "", prog: s.prog || "", major: s.major || "", billed: num(s.billed), paid: num(s.paid), bal: num(s.bal), level: progLevel(s.prog)[0] });
+    }).sort(function (a, b) { return (b.from || "").localeCompare(a.from || "") || natSort(b.id, a.id); });
+  }
+  function movePill(m) { var c = { Register: "#2563eb", Active: "#16a34a", Drop: "#dc2626", Suspend: "#d97706", Exchange: "#7c3aed" }[m] || "#64748b"; return '<span class="pill" style="background:' + c + '1a;color:' + c + ';border:1px solid ' + c + '55">' + esc(m) + (moveKh(m) ? " · " + esc(moveKh(m)) : "") + "</span>"; }
+  function period(r) { return fd(r.from) + " → " + (r.to ? fd(r.to) : "ongoing"); }
+  RENDER.movements = function (el) {
+    var f = S.cache.mvF || (S.cache.mvF = { move: "", q: "", showVoid: false });
+    var all = moveRows(f.showVoid), cnt = {};
+    all.forEach(function (r) { cnt[r.move] = (cnt[r.move] || 0) + 1; });
+    var list = all.filter(function (r) { var q = f.q.toLowerCase(); return (!f.move || r.move === f.move) && (!q || [r.id, r.reg, r.name, r.intake, r.major, r.fromDet, r.toDet, r.notes].join(" ").toLowerCase().indexOf(q) >= 0); });
+    el.innerHTML = '<div class="head"><div><h2>' + L("movements") + "</h2><p>" + MOVES.map(function (m) { return int(cnt[m[0]] || 0) + " " + esc(m[0]); }).join(" · ") + " · the student's Status follows their latest movement.</p></div><div class=\"bar\">" +
+      (canMove() ? '<button class="btn primary" id="mvNew"><i class="ti ti-plus"></i> Add movement</button>' : "") +
+      '<button class="btn" id="mvPrint"><i class="ti ti-printer"></i> Print</button><button class="btn" id="mvXls"><i class="ti ti-file-spreadsheet"></i> Excel</button>' +
+      (isAdmin() ? '<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mvV" style="min-height:0"' + (f.showVoid ? " checked" : "") + "> Voided</label>" : "") + "</div></div>" +
+      '<div class="card tight bar"><label class="f">Movement · ចលនា<select id="mvM">' + opts([["", "All"]].concat(MOVES.map(function (m) { return [m[0], m[0] + " · " + m[1]]; })), f.move) + '</select></label>' +
+      '<label class="f" style="flex:1">Search · ស្វែងរក<input id="mvQ" value="' + esc(f.q) + '" placeholder="Reg No, name, major, detail…"></label><span class="small muted">' + int(list.length) + " records</span></div>" +
+      '<div class="card tight"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>' + L("reg") + "</th><th>" + L("name") + "</th><th>" + L("intake") + "</th><th>Movement · ចលនា</th><th>From date · ចាប់ពី</th><th>To date · ដល់</th><th>From → To (detail)</th><th>" + L("notes") + '</th><th class="n">Billed</th><th class="n">Paid</th><th class="n">Balance</th></tr></thead><tbody>' +
+      (list.map(function (r) { return '<tr class="click" data-mv="' + esc(r.id) + '"><td>' + esc(r.id) + "</td><td>" + esc(r.reg) + "</td><td>" + esc(r.name) + "</td><td>" + esc(r.intake) + "</td><td>" + movePill(r.move) + "</td><td>" + fd(r.from) + "</td><td>" + (r.to ? fd(r.to) : '<span class="muted">ongoing</span>') + "</td><td>" + esc([r.fromDet, r.toDet].filter(String).join(" → ")) + "</td><td>" + esc(r.notes) + '</td><td class="n">' + usd(r.billed) + '</td><td class="n">' + usd(r.paid) + '</td><td class="n ' + (r.bal > 0.005 ? "neg" : "") + '">' + usd(r.bal) + "</td></tr>"; }).join("") ||
+        '<tr><td colspan="12" class="empty">No movements recorded yet. Use “Add movement”.</td></tr>') + "</tbody></table></div></div>";
+    if ($("mvNew")) $("mvNew").onclick = function () { moveForm(null); };
+    if ($("mvV")) $("mvV").onchange = function () { f.showVoid = $("mvV").checked; render(); };
+    $("mvM").onchange = function () { f.move = $("mvM").value; render(); };
+    $("mvQ").oninput = debounce(function () { f.q = $("mvQ").value; render(); var q = $("mvQ"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 300);
+    el.querySelectorAll("[data-mv]").forEach(function (tr) { tr.onclick = function () { var r = (S.moves || []).filter(function (x) { return x.id === tr.getAttribute("data-mv"); })[0]; if (canMove() || isAdmin()) moveForm(r); else studentProfile(r.reg); }; });
+    $("mvXls").onclick = function () {
+      exportXlsx("CamTech_Student_movement_" + today() + ".xlsx", [["Movements", [["ID", "Reg No", "Name", "Intake", "Programme", "Major", "Movement", "From date", "To date", "From (detail)", "To (detail)", "Notes", "Billed (USD)", "Paid (USD)", "Balance (USD)", "Updated by"]]
+        .concat(list.map(function (r) { return [r.id, r.reg, r.name, r.intake, r.prog, r.major, r.move, r.from, r.to, r.fromDet, r.toDet, r.notes, r.billed, r.paid, r.bal, r.updatedBy]; }))]]);
+    };
+    $("mvPrint").onclick = function () {
+      printHtml('<div class="doc land">' + docHead("movements", fd(today()) + (f.move ? " · " + esc(f.move) : "")) + "<table><thead><tr><th>#</th><th>ID</th><th>" + PL("reg") + "</th><th>" + PL("name") + "</th><th>" + PL("intake") + "</th><th>Movement<br>ចលនា</th><th>From date<br>ចាប់ពី</th><th>To date<br>ដល់</th><th>From → To</th><th>" + PL("notes") + "</th></tr></thead><tbody>" +
+        list.map(function (r, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.id) + "</td><td>" + esc(r.reg) + "</td><td>" + esc(r.name) + "</td><td>" + esc(r.intake) + "</td><td>" + esc(r.move) + "</td><td>" + fd(r.from) + "</td><td>" + (r.to ? fd(r.to) : "ongoing") + "</td><td>" + esc([r.fromDet, r.toDet].filter(String).join(" → ")) + "</td><td>" + esc(r.notes) + "</td></tr>"; }).join("") +
+        '</tbody></table><div class="sign three"><div>' + PL("prepared") + "</div><div>" + PL("checkedBy") + "</div><div>" + PL("approved") + "</div></div>" + docFoot("Student movement") + "</div>", true, "A4", "CamTech Student movement " + today());
+    };
+  };
+  function moveForm(r, reg) {
+    var isNew = !r; r = r || { reg: reg || "", move: "", from: today() };
+    var hist = function (g) { return (S.moves || []).filter(function (x) { return x.reg === g && x.status !== "Void" && x.id !== r.id; }).sort(function (a, b) { return (b.from || "").localeCompare(a.from || ""); }); };
+    modal('<div class="mh"><h3>' + (isNew ? "Add student movement · បន្ថែមចលនានិស្សិត" : "Edit " + esc(r.id)) + " " + (r.status === "Void" ? pill("Void") : "") + '</h3><button class="btn small" data-close>✕</button></div><div class="form">' +
+      '<label class="f">' + L("reg") + '<input id="mReg" list="dlStuM" value="' + esc(r.reg || "") + '"><datalist id="dlStuM">' + stuOptions() + '</datalist><span class="small muted" id="mNm"></span></label>' +
+      '<label class="f">Movement · ចលនា<select id="mMv">' + opts(MOVES.map(function (m) { return [m[0], m[0] + " · " + m[1]]; }), r.move, "–") + "</select></label>" +
+      '<label class="f">From date · ចាប់ពីថ្ងៃ<input type="date" id="mFrom" value="' + esc(r.from || "") + '"></label>' +
+      '<label class="f">To date · ដល់ថ្ងៃ<input type="date" id="mTo" value="' + esc(r.to || "") + '"><span class="small muted">Leave blank if still ongoing</span></label>' +
+      '<label class="f">From (detail) · ពី<input id="mFd" value="' + esc(r.fromDet || "") + '" placeholder="e.g. old major / intake"></label>' +
+      '<label class="f">To (detail) · ទៅ<input id="mTd" value="' + esc(r.toDet || "") + '" placeholder="e.g. new major / intake"></label>' +
+      '<label class="f wide">' + L("notes") + '<input id="mNo" value="' + esc(r.notes || "") + '"></label></div>' +
+      '<div id="mHist" class="small" style="margin-top:8px"></div><div class="err" id="mErr"></div><div class="mf">' +
+      (isAdmin() && !isNew ? '<button class="btn danger" id="mVoid">' + (r.status === "Void" ? "Restore" : "Void") + "</button>" : "") +
+      '<button class="btn" data-close>Cancel</button>' + (canMove() ? '<button class="btn primary" id="mSave">Save</button>' : "") + "</div>");
+    function upd() {
+      var g = $("mReg").value.trim(), s = S.M.stuMap[g];
+      $("mNm").textContent = s ? s.name + " · " + s.intake + " · " + (s.prog || "") + " " + (s.major || "") + " · Status: " + (s.studentStatus || "–") : (g ? "Not in the student list" : "");
+      if (s && $("mMv").value === "Exchange" && !$("mFd").value) $("mFd").value = [s.prog, s.major].filter(String).join(" ");
+      var h = s ? hist(g) : [];
+      $("mHist").innerHTML = h.length ? "<b>Earlier movements</b><br>" + h.map(function (x) { return movePill(x.move) + " " + esc(period(x)) + (x.toDet ? " · " + esc([x.fromDet, x.toDet].filter(String).join(" → ")) : ""); }).join("<br>") : "";
+    }
+    $("mReg").oninput = upd; $("mMv").onchange = upd; upd();
+    if ($("mVoid")) $("mVoid").onclick = function () { voidDialog("movements", r.id, r.status === "Void", r.id + " (" + r.reg + " " + r.move + ")"); };
+    if ($("mSave")) $("mSave").onclick = function () {
+      var rec = { id: r.id || "", reg: $("mReg").value.trim(), name: (S.M.stuMap[$("mReg").value.trim()] || {}).name || r.name || "", move: $("mMv").value, from: $("mFrom").value, to: $("mTo").value, fromDet: $("mFd").value, toDet: $("mTd").value, notes: $("mNo").value, updated: r.updated };
+      if (!rec.reg || !rec.move || !rec.from) { $("mErr").textContent = "Reg No, Movement and From date are needed."; return; }
+      if (rec.to && rec.to < rec.from) { $("mErr").textContent = "To date is before From date."; return; }
+      $("mErr").textContent = "Saving…";
+      api({ action: "saveMovement", record: rec }).then(function (j) { apply(j); closeModal(); notice("Saved " + esc(j.id) + ". Status of " + esc(rec.reg) + " follows the latest movement.", "good"); render(); }).catch(function (e) { $("mErr").textContent = errText(e); });
+    };
+  }
+
+  /* ---------------- Report: student movement, classified into Billing and Finance ---------------- */
+  function repMove(el) {
+    var f = S.cache.rmF || (S.cache.rmF = { from: today().slice(0, 4) + "-01-01", to: today().slice(0, 4) + "-12-31" });
+    var list = moveRows(false).filter(function (r) { return (!f.from || (r.to || "9999") >= f.from) && (!f.to || r.from <= f.to); });
+    var lvls = ["Undergraduate", "Graduate", "Not set", "Other"].filter(function (l) { return l !== "Other" || list.some(function (r) { return r.level === l; }); });
+    function agg(a) { var o = { n: 0, stu: {}, billed: 0, paid: 0, bal: 0, open: 0 }; a.forEach(function (r) { o.n++; if (!o.stu[r.reg]) { o.stu[r.reg] = 1; o.billed += r.billed; o.paid += r.paid; o.bal += r.bal; if (r.bal > 0.005) o.open++; } }); o.students = Object.keys(o.stu).length; return o; }
+    function table(pr) {
+      var H = function (en, kh) { return pr ? kh + "<br>" + en : en + ' <span class="kh">' + kh + "</span>"; };
+      var head = "<thead><tr><th rowspan=\"2\">" + H("Movement", "ចលនា") + '</th><th rowspan="2" class="n">' + H("Records", "កំណត់ត្រា") + '</th>' + lvls.map(function (l) { return '<th rowspan="2" class="n">' + esc(l) + "</th>"; }).join("") +
+        '<th colspan="2" style="text-align:center">' + H("Billing", "វិក្កយបត្រ") + '</th><th colspan="3" style="text-align:center">' + H("Finance", "ហិរញ្ញវត្ថុ") + "</th></tr><tr>" +
+        '<th class="n">Students</th><th class="n">' + H("Invoiced (USD)", "ចេញវិក្កយបត្រ") + '</th><th class="n">' + H("Collected (USD)", "បានប្រមូល") + '</th><th class="n">' + H("Balance (USD)", "សមតុល្យ") + '</th><th class="n">' + H("Owing", "នៅជំពាក់") + "</th></tr></thead>";
+      var rows = MOVES.map(function (m) {
+        var a = list.filter(function (r) { return r.move === m[0]; }), g = agg(a);
+        return "<tr><td>" + movePill(m[0]) + '</td><td class="n">' + int(g.n) + "</td>" + lvls.map(function (l) { return '<td class="n">' + int(a.filter(function (r) { return r.level === l; }).length) + "</td>"; }).join("") +
+          '<td class="n">' + int(g.students) + '</td><td class="n">' + usd(g.billed) + '</td><td class="n">' + usd(g.paid) + '</td><td class="n ' + (g.bal > 0.005 ? "neg" : "") + '">' + usd(g.bal) + '</td><td class="n">' + int(g.open) + "</td></tr>";
+      }).join("");
+      var t = agg(list);
+      return "<table>" + head + "<tbody>" + rows + '<tr class="tot"><td>' + (pr ? "សរុប / Total" : "Total") + '</td><td class="n">' + int(t.n) + "</td>" + lvls.map(function (l) { return '<td class="n">' + int(list.filter(function (r) { return r.level === l; }).length) + "</td>"; }).join("") +
+        '<td class="n">' + int(t.students) + '</td><td class="n">' + usd(t.billed) + '</td><td class="n">' + usd(t.paid) + '</td><td class="n">' + usd(t.bal) + '</td><td class="n">' + int(t.open) + "</td></tr></tbody></table>";
+    }
+    function detail(m) {
+      var a = list.filter(function (r) { return r.move === m; });
+      return '<table><thead><tr><th>#</th><th>Reg No</th><th>Name</th><th>Level</th><th>Programme / Major</th><th>Intake</th><th>From</th><th>To</th><th>From → To</th><th class="n">Invoiced</th><th class="n">Collected</th><th class="n">Balance</th></tr></thead><tbody>' +
+        (a.map(function (r, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.reg) + "</td><td>" + esc(r.name) + "</td><td>" + esc(r.level) + "</td><td>" + esc([r.prog, r.major].filter(String).join(" ")) + "</td><td>" + esc(r.intake) + "</td><td>" + fd(r.from) + "</td><td>" + (r.to ? fd(r.to) : "ongoing") + "</td><td>" + esc([r.fromDet, r.toDet].filter(String).join(" → ")) + '</td><td class="n">' + usd(r.billed) + '</td><td class="n">' + usd(r.paid) + '</td><td class="n">' + usd(r.bal) + "</td></tr>"; }).join("") || '<tr><td colspan="12" class="muted">None in this period.</td></tr>') + "</tbody></table>";
+    }
+    el.innerHTML = '<div class="card tight bar" style="margin-top:10px"><label class="f">From · ចាប់ពី<input type="date" id="rmFrom" value="' + esc(f.from) + '"></label><label class="f">To · ដល់<input type="date" id="rmTo" value="' + esc(f.to) + '"></label>' +
+      '<button class="btn" id="rmP"><i class="ti ti-printer"></i> Print</button><button class="btn" id="rmX"><i class="ti ti-file-spreadsheet"></i> Excel</button>' +
+      '<span class="small muted">Movements whose period overlaps the dates. Billing = amounts invoiced to these students; Finance = amounts collected and still owed.</span></div>' +
+      '<div class="kpis" style="margin-top:12px">' + MOVES.map(function (m) { return kpiTile(m[0], int(list.filter(function (r) { return r.move === m[0]; }).length), m[1]); }).join("") + "</div>" +
+      '<div class="card" style="margin-top:12px"><h3>Summary · Billing and Finance <span class="kh">សង្ខេប · វិក្កយបត្រ និងហិរញ្ញវត្ថុ</span></h3><div class="tbl-wrap">' + table(false) + "</div></div>" +
+      MOVES.map(function (m) { var n = list.filter(function (r) { return r.move === m[0]; }).length; return '<div class="card" style="margin-top:12px"><details' + (n && n <= 60 ? " open" : "") + "><summary><b>" + esc(m[0]) + ' <span class="kh">' + esc(m[1]) + "</span></b> · " + int(n) + ' records</summary><div class="tbl-wrap">' + detail(m[0]) + "</div></details></div>"; }).join("");
+    $("rmFrom").onchange = function () { f.from = $("rmFrom").value; render(); };
+    $("rmTo").onchange = function () { f.to = $("rmTo").value; render(); };
+    $("rmP").onclick = function () {
+      printHtml('<div class="doc land">' + docHead("moveRep", fd(f.from) + " – " + fd(f.to)) + "<h4>សង្ខេប · វិក្កយបត្រ និងហិរញ្ញវត្ថុ / Summary · Billing and Finance</h4>" + table(true) +
+        MOVES.filter(function (m) { return list.some(function (r) { return r.move === m[0]; }); }).map(function (m) { return "<h4>" + esc(m[1]) + " / " + esc(m[0]) + "</h4>" + detail(m[0]); }).join("") +
+        '<div class="sign three"><div>' + PL("prepared") + "</div><div>" + PL("checkedBy") + "</div><div>" + PL("approved") + "</div></div>" + docFoot("Student movement report · " + f.from + " – " + f.to) + "</div>", true, "A4", "CamTech Student movement report");
+    };
+    $("rmX").onclick = function () {
+      var s1 = [["Movement", "Records"].concat(lvls).concat(["Students", "Billing: invoiced (USD)", "Finance: collected (USD)", "Finance: balance (USD)", "Finance: students owing"])];
+      MOVES.forEach(function (m) { var a = list.filter(function (r) { return r.move === m[0]; }), g = agg(a); s1.push([m[0], g.n].concat(lvls.map(function (l) { return a.filter(function (r) { return r.level === l; }).length; })).concat([g.students, g.billed, g.paid, g.bal, g.open])); });
+      var s2 = [["Movement", "ID", "Reg No", "Name", "Level", "Programme", "Major", "Intake", "From date", "To date", "From (detail)", "To (detail)", "Notes", "Billing: invoiced (USD)", "Finance: collected (USD)", "Finance: balance (USD)"]];
+      list.forEach(function (r) { s2.push([r.move, r.id, r.reg, r.name, r.level, r.prog, r.major, r.intake, r.from, r.to, r.fromDet, r.toDet, r.notes, r.billed, r.paid, r.bal]); });
+      exportXlsx("CamTech_Student_movement_report_" + f.from + "_" + f.to + ".xlsx", [["Summary", s1], ["Detail", s2]]);
+    };
+  }
+
+  /* =====================================================================================
    * REPORTS: Intake (Report VP) · AR · Daily · Data checks
    * ===================================================================================== */
   RENDER.reports = function (el) {
     var sub = S.sub.reports || "intake";
     el.innerHTML = '<div class="head"><h2>' + L("reports") + '</h2></div><div class="sub" id="rpSub">' +
-      [["intake", "intakeRep"], ["level", "levelRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]].map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (sub === x[0] ? "on" : "") + '">' + esc(en(x[1])) + ' <span class="small" style="font-weight:400">' + esc(kh(x[1])) + "</span></button>"; }).join("") +
+      [["intake", "intakeRep"], ["level", "levelRep"], ["move", "moveRep"], ["ar", "arRep"], ["aging", "aging"], ["daily", "dailyRep"], ["checks", "checks"]].map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (sub === x[0] ? "on" : "") + '">' + esc(en(x[1])) + ' <span class="small" style="font-weight:400">' + esc(kh(x[1])) + "</span></button>"; }).join("") +
       '</div><div id="rpBody"></div>';
     $("rpSub").onclick = function (ev) { var b = ev.target.closest("[data-sub]"); if (b) { S.sub.reports = b.getAttribute("data-sub"); render(); } };
-    ({ intake: repIntake, level: repLevel, ar: repAR, aging: repAging, daily: repDaily, checks: repChecks })[sub]($("rpBody"));
+    ({ intake: repIntake, level: repLevel, move: repMove, ar: repAR, aging: repAging, daily: repDaily, checks: repChecks })[sub]($("rpBody"));
   };
 
   /* ---------------- Programme level: B. Sc = Undergraduate · M. Sc and PhD = Graduate ---------------- */
