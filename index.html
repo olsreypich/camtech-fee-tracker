@@ -738,6 +738,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
   var SHEET_URL = "https://docs.google.com/spreadsheets/d/1kINYEhtzEXAHnTcbqqzgwxH07bntKysCw5YcJ_JlY8w/edit";
 
   var LS_TOK = "ctft_token", LS_USER = "ctft_user";
+  var APP_VERSION = "2026-12-05.1";   // change on every release; the page compares it with GitHub's copy
   var S = { token: "", raw: null, M: null, cfg: null, page: "", sub: {}, cache: {} };
   var CT = window.CT;
 
@@ -815,7 +816,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     n = document.createElement("div"); n.id = "notice"; n.className = "notice " + (kind || ""); n.innerHTML = html; document.body.appendChild(n);
     clearTimeout(notice.t); notice.t = setTimeout(function () { if (n.parentNode) n.remove(); }, ms || (kind === "bad" ? 9000 : 4000));
   }
-  function setSync(state, text) { var el = $("sync"); if (el) { el.className = "dot " + state; el.textContent = text; } }
+  function setSync(state, text) { var el = $("sync"); if (el) { el.className = "dot " + state; el.textContent = text + " · v" + APP_VERSION; el.title = "Web app version " + APP_VERSION; } }
   function timeNow() { return nowStr().slice(11, 16); }
   function opts(list, sel, blank) {
     return (blank !== undefined ? '<option value="">' + esc(blank) + "</option>" : "") + list.map(function (o) {
@@ -2812,6 +2813,20 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
     }).catch(function (e) { $("elT").textContent = errText(e); });
   }
   /* ---------------- start ---------------- */
+  /* ---------------- always run the newest version ----------------
+   * Chrome may keep a saved copy of this page for a few minutes. On every start we ask GitHub for the
+   * current page; if its version is newer than this copy, the page reloads itself once. */
+  (function checkLatest() {
+    try {
+      fetch(location.pathname, { cache: "reload" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        var m = t.match(/var APP_VERSION = "([^"]+)"/);
+        if (m && m[1] !== APP_VERSION) {
+          var k = "ctft_reloaded_" + m[1];
+          if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); }
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
   (function init() {
     try { S.token = localStorage.getItem(LS_TOK) || sessionStorage.getItem(LS_TOK) || ""; } catch (e) {}
     if (API_URL.indexOf("http") !== 0) { showLogin(errText({ code: "nourl" })); return; }
